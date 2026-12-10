@@ -1,5 +1,6 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.ristretto255
 
+import io.bizkit.voprf.VoprfException
 import java.security.SecureRandom
 
 /** The client role of the VOPRF mode of RFC 9497 with the ristretto255-SHA512 suite. */

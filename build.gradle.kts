@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
   alias(libs.plugins.kotlin.jvm)
   alias(libs.plugins.maven.publish)
+  jacoco
 }
 
 group = "io.bizkit"
@@ -21,6 +22,16 @@ kotlin {
   explicitApi()
   compilerOptions {
     jvmTarget.set(JvmTarget.JVM_11)
+  }
+}
+
+tasks.test {
+  finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestReport {
+  reports {
+    xml.required.set(true)
   }
 }
 
@@ -41,7 +52,7 @@ mavenPublishing {
 
   pom {
     name.set("voprf")
-    description.set("Verifiable oblivious pseudorandom functions (RFC 9497) over ristretto255 with SHA-512.")
+    description.set("Verifiable oblivious pseudorandom functions (RFC 9497) with the ristretto255-SHA512 and P384-SHA384 suites.")
     inceptionYear.set("2026")
     url.set("https://github.com/bizkit-io/java-voprf")
     licenses {

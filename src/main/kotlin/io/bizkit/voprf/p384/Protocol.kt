@@ -1,12 +1,13 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.p384
 
+import io.bizkit.voprf.VoprfException
 import java.security.MessageDigest
 
 /** Functions shared by the client and the server, RFC 9497 sections 2 and 3, mode VOPRF. */
 internal object Protocol {
   private const val MODE_VOPRF: Byte = 0x01
 
-  private val CONTEXT = "OPRFV1-".toByteArray() + MODE_VOPRF + "-ristretto255-SHA512".toByteArray()
+  private val CONTEXT = "OPRFV1-".toByteArray() + MODE_VOPRF + "-P384-SHA384".toByteArray()
   private val HASH_TO_GROUP_DST = "HashToGroup-".toByteArray() + CONTEXT
   private val HASH_TO_SCALAR_DST = "HashToScalar-".toByteArray() + CONTEXT
   private val DERIVE_KEY_PAIR_DST = "DeriveKeyPair".toByteArray() + CONTEXT
@@ -16,10 +17,10 @@ internal object Protocol {
   private val FINALIZE = "Finalize".toByteArray()
 
   fun hashToGroup(input: ByteArray): Element =
-    Element.fromUniformBytes(HashToCurve.expandMessageXmd(listOf(input), HASH_TO_GROUP_DST, 64))
+    HashToCurve.hashToCurve(input, HASH_TO_GROUP_DST)
 
   fun hashToScalar(parts: List<ByteArray>, dst: ByteArray = HASH_TO_SCALAR_DST): Scalar =
-    Scalar.fromWideBytes(HashToCurve.expandMessageXmd(parts, dst, 64))
+    HashToCurve.hashToScalar(parts, dst)
 
   /** DeriveKeyPair, RFC 9497 section 3.2.1. */
   fun deriveSecretKey(seed: ByteArray, info: ByteArray): Scalar {
@@ -35,7 +36,7 @@ internal object Protocol {
   /** The output hash shared by client Finalize and server Evaluate, RFC 9497 section 3.3.2. */
   fun finalizeHash(input: ByteArray, unblindedElement: Element): ByteArray {
     require(input.size <= 0xffff)
-    val digest = MessageDigest.getInstance("SHA-512")
+    val digest = MessageDigest.getInstance("SHA-384")
     digest.update(i2osp2(input.size))
     digest.update(input)
     digest.update(i2osp2(Element.SIZE))
@@ -50,7 +51,7 @@ internal object Protocol {
    */
   fun computeComposites(b: Element, cs: List<Element>, ds: List<Element>): Pair<Element, Element> {
     require(cs.size == ds.size && cs.size <= 0xffff)
-    val seedDigest = MessageDigest.getInstance("SHA-512")
+    val seedDigest = MessageDigest.getInstance("SHA-384")
     seedDigest.update(i2osp2(Element.SIZE))
     seedDigest.update(b.encode())
     seedDigest.update(i2osp2(SEED_DST.size))

@@ -1,8 +1,9 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.p384
 
+import io.bizkit.voprf.VoprfException
 import java.security.SecureRandom
 
-/** The server role of the VOPRF mode of RFC 9497 with the ristretto255-SHA512 suite. */
+/** The server role of the VOPRF mode of RFC 9497 with the P384-SHA384 suite. */
 public object VoprfServer {
   @JvmStatic
   @JvmOverloads

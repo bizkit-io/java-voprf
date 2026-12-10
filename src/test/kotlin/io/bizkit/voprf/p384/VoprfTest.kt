@@ -1,14 +1,20 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.p384
 
+import io.bizkit.voprf.VoprfException
+import io.bizkit.voprf.hexToBytes
+import io.bizkit.voprf.loadJson
+import io.bizkit.voprf.objects
+import io.bizkit.voprf.strings
+import io.bizkit.voprf.toHex
 import java.security.SecureRandom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
-/** RFC 9497 appendix A.1.2: ristretto255-SHA512 in VOPRF mode. */
+/** RFC 9497 appendix A.4.2: P384-SHA384 in VOPRF mode. */
 class VoprfTest {
-  private val fixture = loadJson("voprf_ristretto255_sha512.json")
+  private val fixture = loadJson("voprf_p384_sha384.json")
   private val keyPair = KeyPair.fromSecretKey(Scalar.fromCanonicalBytes(fixture.getString("skSm").hexToBytes())!!)
   private val rng = SecureRandom()
 
@@ -106,9 +112,9 @@ class VoprfTest {
   @Test
   fun proofDecodingRejectsNonCanonicalAndZeroScalars() {
     val valid = vectors.first().proof
-    assertNull(Proof.decode(ByteArray(32) + valid.copyOfRange(32, 64)))
-    assertNull(Proof.decode(valid.copyOfRange(0, 32) + Le.fromBigInteger(Scalar.L, 32)))
-    assertNull(Proof.decode(valid.copyOf(63)))
+    assertNull(Proof.decode(ByteArray(48) + valid.copyOfRange(48, 96)))
+    assertNull(Proof.decode(valid.copyOfRange(0, 48) + Scalar.N.toByteArray().takeLast(48).toByteArray()))
+    assertNull(Proof.decode(valid.copyOf(95)))
   }
 
   @Test
@@ -123,5 +129,16 @@ class VoprfTest {
   @Test
   fun rejectsZeroBlind() {
     assertThrows(VoprfException::class.java) { VoprfClient.blind(byteArrayOf(1), Scalar.ZERO) }
+  }
+
+  /** A server that knows k can pick s = -c·k, which makes both commitments the identity. */
+  @Test
+  fun rejectsProofWithIdentityCommitments() {
+    val input = VoprfClient.blind(byteArrayOf(1), rng)
+    val evaluated = input.blindedElement * keyPair.secretKey
+    val proof = Proof(Scalar.ONE, Scalar.ZERO - keyPair.secretKey)
+    assertThrows(VoprfException::class.java) {
+      VoprfClient.finalize(listOf(input), listOf(evaluated), proof, keyPair.publicKey, rng)
+    }
   }
 }
