@@ -1,4 +1,4 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.ristretto255
 
 import java.math.BigInteger
 import org.bouncycastle.math.ec.rfc7748.X25519Field

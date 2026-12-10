@@ -1,5 +1,9 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.ristretto255
 
+import io.bizkit.voprf.hexToBytes
+import io.bizkit.voprf.loadJson
+import io.bizkit.voprf.objects
+import io.bizkit.voprf.toHex
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

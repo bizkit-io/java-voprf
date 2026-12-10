@@ -1,4 +1,4 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.ristretto255
 
 /**
  * An element of the ristretto255 group (RFC 9496), stored as an extended twisted Edwards point

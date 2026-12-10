@@ -1,4 +1,4 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.ristretto255
 
 import java.math.BigInteger
 import java.security.SecureRandom

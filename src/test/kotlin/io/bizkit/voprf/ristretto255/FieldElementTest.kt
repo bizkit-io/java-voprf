@@ -1,10 +1,11 @@
-package io.bizkit.voprf
+package io.bizkit.voprf.ristretto255
 
 import java.math.BigInteger
 import java.util.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.Assert.assertThrows
 
 class FieldElementTest {
   private val p = Fe.P
@@ -116,5 +117,13 @@ class FieldElementTest {
       val expected = if (result.wasSquare != 0) u.mod(p) else sqrtM1.multiply(u).mod(p)
       assertEquals(expected, r.pow(2).multiply(v).mod(p))
     }
+  }
+
+  @Test
+  fun conversionsRejectInputsOfTheWrongSize() {
+    assertThrows(IllegalArgumentException::class.java) { Fe.decode(ByteArray(31)) }
+    assertThrows(IllegalArgumentException::class.java) { Fe.decode(ByteArray(32), offset = 1) }
+    assertThrows(IllegalArgumentException::class.java) { Le.fromBigInteger(BigInteger.ONE.negate(), 32) }
+    assertThrows(IllegalArgumentException::class.java) { Le.fromBigInteger(BigInteger.ONE.shiftLeft(256), 32) }
   }
 }

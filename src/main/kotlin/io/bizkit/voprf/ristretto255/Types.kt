@@ -1,7 +1,4 @@
-package io.bizkit.voprf
-
-/** Thrown when an input cannot be processed or a proof does not verify. */
-public class VoprfException(message: String) : Exception(message)
+package io.bizkit.voprf.ristretto255
 
 /** A DLEQ proof (RFC 9497 section 2.2): the scalars c and s. */
 public class Proof internal constructor(internal val c: Scalar, internal val s: Scalar) {
